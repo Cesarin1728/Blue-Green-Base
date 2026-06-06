@@ -1,0 +1,36 @@
+version: "3.9"
+
+services:
+
+  app_blue:
+    image: nginx:alpine
+    container_name: app_blue
+    volumes:
+      - ./blue:/usr/share/nginx/html:ro
+    networks:
+      - bluegreen_net
+
+  app_green:
+    image: nginx:alpine
+    container_name: app_green
+    volumes:
+      - ./green:/usr/share/nginx/html:ro
+    networks:
+      - bluegreen_net
+
+  proxy:
+    image: nginx:alpine
+    container_name: proxy
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app_blue
+      - app_green
+    networks:
+      - bluegreen_net
+
+networks:
+  bluegreen_net:
+    driver: bridge
